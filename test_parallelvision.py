@@ -91,6 +91,7 @@ def signed_in(driver, base_url, email):
     save = find(driver, "#save-toggle")
     if save.is_selected():
         click_in_view(driver, find(driver, "#cloud-save .cs-text"))
+        assert not save.is_selected()
         driver.execute_script("window.scrollTo({top: 0, behavior: 'instant'})")
     return driver
 
@@ -171,8 +172,10 @@ def test_existing_account_can_sign_in(signed_in, email):
 
 def test_login_returns_user_to_requested_gallery(signed_in, base_url, email):
     find(signed_in, LOGOUT).click()
+    expect_path(signed_in, "/login")
     open_page(signed_in, base_url, "/gallery")
     expect_path(signed_in, "/login")
+    assert parse_qs(urlparse(signed_in.current_url).query)["next"] == ["/gallery"]
     login(signed_in, email)
     expect_path(signed_in, "/gallery")
     assert "My Cloud Gallery" in signed_in.title
@@ -284,7 +287,7 @@ def test_processed_result_downloads_as_jpeg(signed_in, images):
     select_images(signed_in, images[0])
     select_filter(signed_in, "grayscale")
     launch(signed_in)
-    click_in_view(signed_in, visible(signed_in, ".download-btn"))
+    click_in_view(signed_in, visible(signed_in, ".download-btn[data-dl]"))
     path = signed_in.downloads / "processed_orange.jpg"
     WebDriverWait(signed_in, 12).until(lambda _: path.is_file())
     assert path.read_bytes().startswith(b"\xff\xd8\xff")

@@ -21,13 +21,14 @@ def browser(tmp_path_factory):
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1440,1080")
     downloads = tmp_path_factory.mktemp("downloads")
-    options.add_experimental_option(
-        "prefs", {"download.default_directory": str(downloads)}
-    )
     with webdriver.Chrome(
         options=options, service=Service(os.environ["CHROMEDRIVER"])
     ) as driver:
         driver.set_page_load_timeout(20)
+        driver.execute_cdp_cmd(
+            "Browser.setDownloadBehavior",
+            {"behavior": "allow", "downloadPath": str(downloads)},
+        )
         driver.downloads = downloads
         yield driver
 
