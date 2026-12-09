@@ -91,6 +91,7 @@ def signed_in(driver, base_url, email):
     save = find(driver, "#save-toggle")
     if save.is_selected():
         click_in_view(driver, find(driver, "#cloud-save .cs-text"))
+        driver.execute_script("window.scrollTo({top: 0, behavior: 'instant'})")
     return driver
 
 
